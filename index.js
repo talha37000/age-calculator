@@ -1,31 +1,58 @@
 const btnEl = document.getElementById("calculate");
 const inpEl = document.getElementById("birthday");
-const resultEl = document.getElementById("result");
+const resultContainer = document.getElementById("result-container");
 
+
+const yearsEl = document.getElementById("years");
+const monthsEl = document.getElementById("months");
+const daysEl = document.getElementById("days");
 
 function updateAge() {
     const birthValue = inpEl.value;
 
     if (birthValue === "") {
-        alert("please enter your birthday")
-    } else {
-        const age = calculateAge(birthValue);
-        resultEl.innerText = `Your Age is ${age} ${age > 1 ? "years" : "year"} old`
+        alert("Please enter your birthday");
+        return;
     }
+
+    const { years, months, days } = calculateDetailedAge(birthValue);
+
+
+    yearsEl.innerText = years;
+    monthsEl.innerText = months;
+    daysEl.innerText = days;
+
+
+    resultContainer.classList.remove("hidden");
 }
 
+function calculateDetailedAge(birthValue) {
+    const today = new Date();
+    const birthDate = new Date(birthValue);
 
-function calculateAge(birthValue) {
-    const currentdate = new Date();
-    const birthdaydate = new Date(birthValue);
+    let years = today.getFullYear() - birthDate.getFullYear();
+    let months = today.getMonth() - birthDate.getMonth();
+    let days = today.getDate() - birthDate.getDate();
 
-    let age = currentdate.getFullYear() - birthdaydate.getFullYear();
-    const month = currentdate.getMonth() - birthdaydate.getMonth();
+    // If day difference is negative, borrow days from the previous month
+    if (days < 0) {
+        months--;
 
-    if (month < 0 || (month === 0 && currentdate.getDate() < birthdaydate.getDate())) {
-        age--
+        const lastMonth = new Date(today.getFullYear(), today.getMonth(), 0);
+        days += lastMonth.getDate();
     }
-    return age;
 
+    // If month difference is negative, borrow months from the year
+    if (months < 0) {
+        years--;
+        months += 12;
+    }
+
+    return { years, months, days };
 }
+
 btnEl.addEventListener("click", updateAge);
+
+inpEl.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") updateAge();
+});
